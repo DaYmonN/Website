@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ part.name }}{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <div>
+        {% if part.image %}
+            <img src="{{ part.image.url }}" alt="{{ part.name }}" style="width: 100%; border-radius: 8px;">
+        {% else %}
+            <div style="background: #eee; height: 400px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                <span style="font-size: 100px;">🔧</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <h1>{{ part.name }}</h1>
+        <p><strong>Артикул:</strong> {{ part.article }}</p>
+        <p><strong>Марка авто:</strong> {{ part.brand.name }}</p>
+        <p><strong>Категория:</strong> {{ part.get_category_display }}</p>
+        <p><strong>Цена:</strong> <span style="font-size: 2rem; color: #e94560;">{{ part.price }} ₽</span></p>
+        <p><strong>Наличие:</strong>
+            {% if part.stock > 0 %}
+                <span style="color: green;">В наличии ({{ part.stock }} шт.)</span>
+            {% else %}
+                <span style="color: red;">Нет в наличии</span>
+            {% endif %}
+        </p>
+        {% if part.compatibility %}
+            <p><strong>Совместимость:</strong> {{ part.compatibility }}</p>
+        {% endif %}
+        <p><strong>Описание:</strong></p>
+        <p style="background: #f9f9f9; padding: 1rem; border-radius: 5px;">{{ part.description }}</p>
+
+        {% if part.stock > 0 %}
+            <a href="{% url 'cart:add_to_cart' part.id %}" class="btn" style="font-size: 1.2rem; margin-top: 1rem;">🛒 Добавить в корзину</a>
+        {% endif %}
+        <a href="{% url 'catalog:catalog' %}" class="btn" style="background: #666; margin-left: 1rem;">← Назад в каталог</a>
+    </div>
+</div>
+{% endblock %}

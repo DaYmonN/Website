@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог автозапчастей{% endblock %}
+
+{% block content %}
+<h1>Каталог автозапчастей</h1>
+
+<div class="filters">
+    <form method="GET" class="search-form">
+        <input type="text" name="search" class="search-input" placeholder="Поиск по артикулу или названию..." value="{{ search_query }}">
+        <button type="submit" class="btn">Найти</button>
+        {% if search_query %}
+            <a href="{% url 'catalog:catalog' %}" class="btn">Сбросить</a>
+        {% endif %}
+    </form>
+
+    <div class="filter-group">
+        <form method="GET" style="display: inline-block;">
+            {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+            {% endif %}
+            <select name="brand" onchange="this.form.submit()">
+                <option value="">Все марки</option>
+                {% for brand in brands %}
+                    <option value="{{ brand.id }}">
+                        {{ brand.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <form method="GET" style="display: inline-block;">
+            {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+            {% endif %}
+            {% if selected_brand %}
+                <input type="hidden" name="brand" value="{{ selected_brand }}">
+            {% endif %}
+            <select name="category" onchange="this.form.submit()">
+                <option value="">Все категории</option>
+                <option value="engine">Двигатель</option>
+                <option value="transmission">Трансмиссия</option>
+                <option value="brake">Тормозная система</option>
+                <option value="suspension">Подвеска</option>
+                <option value="electrics">Электрика</option>
+                <option value="body">Кузовные детали</option>
+                <option value="filters">Фильтры</option>
+                <option value="oil">Масла и жидкости</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="products-grid">
+    {% for part in page_obj %}
+    <div class="product-card">
+        <div class="product-image">
+            {% if part.image %}
+                <img src="{{ part.image.url }}" alt="{{ part.name }}" style="max-width: 100%; max-height: 200px;">
+            {% else %}
+                <span style="font-size: 48px;">🔧</span>
+            {% endif %}
+        </div>
+        <div class="product-info">
+            <div class="product-title">{{ part.name }}</div>
+            <div class="product-article">Артикул: {{ part.article }}</div>
+            <div class="product-article">Марка: {{ part.brand.name }}</div>
+            <div class="product-price">{{ part.price }} ₽</div>
+            {% if part.stock > 0 %}
+                <div class="product-stock">В наличии: {{ part.stock }} шт.</div>
+                <a href="{% url 'cart:add_to_cart' part.id %}" class="btn">В корзину</a>
+            {% else %}
+                <div class="product-stock">Нет в наличии</div>
+                <button class="btn" disabled style="opacity:0.5;">Нет в наличии</button>
+            {% endif %}
+            <a href="{% url 'catalog:part_detail' part.id %}" style="display: block; margin-top: 10px;">Подробнее →</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>Товары не найдены</p>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1" class="btn">Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn">Предыдущая</a>
+    {% endif %}
+
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn">Следующая</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}" class="btn">Последняя</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
